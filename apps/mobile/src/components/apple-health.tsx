@@ -59,10 +59,14 @@ function localDay(date: Date) {
 /** Today's steps and walking distance from Apple Health with the last seven days as bars, in the dashboard's tile style. */
 export function HealthToday({ unit }: { unit: Unit }) {
   const days = useDailySteps();
+  const status = useAppleHealthStatus();
   const weightKg = useProfile().data?.weightKg;
   const byDay = new Map((days.data ?? []).map((row) => [row.day, row]));
   const today = byDay.get(localDay(new Date()));
-  if (!days.data?.length) return null;
+  // Always on the home screen where Health exists, so it's clear where steps come from: a way to connect it,
+  // or today's steps (zero until the first sync).
+  if (!appleHealthAvailable() || status.isPending) return null;
+  if (!status.data?.connected) return <HealthPrompt />;
   const calories = stepCalories(today?.steps ?? 0, today?.distanceMetres, weightKg);
   const week = Array.from({ length: 7 }, (_, index) => {
     const date = new Date();
@@ -75,7 +79,7 @@ export function HealthToday({ unit }: { unit: Unit }) {
   return <Pressable onPress={() => router.push('/activities')} style={({ pressed }) => [styles.tile, pressed && { opacity: 0.85 }]} accessibilityRole="button"
     accessibilityLabel={`Steps today, ${(today?.steps ?? 0).toLocaleString('en-GB')}${calories !== null ? `, about ${calories} calories` : ''}, from Apple Health`}>
     <View style={{ flex: 1, minWidth: 0 }}>
-      <View style={styles.via}><HealthMark size={11} color={HEALTH_RED} /><Txt size={11} weight="bold" upper tracking={0.1} style={{ color: HEALTH_RED }}>Steps today</Txt></View>
+      <View style={styles.via}><HealthMark size={11} color={HEALTH_RED} /><Txt size={11} weight="bold" upper tracking={0.1} numberOfLines={1} style={{ color: HEALTH_RED }}>Steps today · Apple Health</Txt></View>
       <Text style={styles.big}>{(today?.steps ?? 0).toLocaleString('en-GB')}</Text>
       <Txt size={12} color="ink2" num>
         {today?.distanceMetres != null ? `${formatDistanceNumber(today.distanceMetres, unit)} ${unit} · ` : ''}{`avg ${average.toLocaleString('en-GB')}/day`}
@@ -93,6 +97,23 @@ export function HealthToday({ unit }: { unit: Unit }) {
       </View>)}
     </View>
   </Pressable>;
+}
+
+/** On the home screen until Apple Health is connected: what it does for you, and Connect. */
+function HealthPrompt() {
+  const { connect } = useConnectAppleHealth();
+  return <View style={styles.tile}>
+    <View style={styles.badge}><HealthMark /></View>
+    <View style={{ flex: 1, minWidth: 0 }}>
+      <Txt size={14} weight="bold">Apple Health</Txt>
+      <Txt size={12} color="ink2" leading={1.4}>Count your daily steps and Apple Watch workouts in your competitions.</Txt>
+      <ErrorNotice error={connect.error} />
+    </View>
+    <Pressable disabled={connect.isPending} onPress={() => connect.mutate()} style={[styles.connect, connect.isPending && { opacity: 0.6 }]} hitSlop={8}
+      accessibilityRole="button" accessibilityLabel="Connect Apple Health">
+      <Text style={styles.connectText}>{connect.isPending ? 'Connecting…' : 'Connect'}</Text>
+    </Pressable>
+  </View>;
 }
 
 /** One day of Apple Health in your history: all-day steps and walking distance. There's no route, so it has no page of its own. */
