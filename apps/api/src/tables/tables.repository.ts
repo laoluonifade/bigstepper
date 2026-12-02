@@ -149,8 +149,9 @@ export class TablesRepository {
        LEFT JOIN ranked ahead ON ahead."tableId" = t."id" AND ahead."rank" = me."rank" - 1
        LEFT JOIN ranked behind ON behind."tableId" = t."id" AND behind."rank" = me."rank" + 1
        ORDER BY CASE WHEN m."hosting" AND t."status"='PENDING_FUNDING' THEN 0
-                     WHEN t."status" IN ('OPEN_FOR_ENTRY','ACTIVE','ENTRY_CLOSED') THEN 1 ELSE 2 END,
-                t."scoringClosesAt" ASC NULLS LAST, m."since" DESC
+                     WHEN t."status" IN ('OPEN_FOR_ENTRY','ACTIVE','ENTRY_CLOSED') AND COALESCE(t."scoringClosesAt", 'infinity'::timestamptz) > now() THEN 1 ELSE 2 END,
+                CASE WHEN COALESCE(t."scoringClosesAt", 'infinity'::timestamptz) > now() THEN t."scoringClosesAt" END ASC NULLS LAST,
+                t."scoringClosesAt" DESC NULLS LAST, m."since" DESC
        LIMIT 100`,
       [userId]);
   }

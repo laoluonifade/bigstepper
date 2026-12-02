@@ -7,6 +7,7 @@ async function main() {
   const slug = process.env.COMMUNITY_CLUB_SLUG ?? 'jump-community-club';
   const dryRun = process.argv.includes('--dry-run');
   const quiet = process.argv.includes('--quiet');
+  const email = process.argv.find((arg) => arg.startsWith('--email='))?.slice('--email='.length);
   await dataSource.initialize();
   const perTable: Array<{ competition: string; added: number }> = [];
   let people = 0;
@@ -14,6 +15,17 @@ async function main() {
     const [club] = await dataSource.query(`SELECT "id", "name", "slug" FROM "clubs" WHERE "slug" = $1`, [slug]) as Array<{ id: string; name: string; slug: string }>;
     if (!club) throw new Error(`No club with the slug ${slug}`);
     await dataSource.transaction(async (manager) => {
+      if (email) {
+        const [user] = await manager.query(`SELECT "id" FROM "users" WHERE lower("email") = lower($1) AND "deletedAt" IS NULL`, [email]) as Array<{ id: string }>;
+        if (!user) throw new Error(`No account with the email ${email}`);
+        const joined = await manager.query(
+          `INSERT INTO "club_memberships" ("clubId", "userId", "role") VALUES ($1, $2, 'member') ON CONFLICT DO NOTHING RETURNING "userId"`,
+          [club.id, user.id],
+        ) as unknown[];
+        await manager.query(`INSERT INTO "club_follows" ("clubId", "userId") VALUES ($1, $2) ON CONFLICT DO NOTHING`, [club.id, user.id]);
+        await manager.query(`UPDATE "users" SET "communityClubAt" = COALESCE("communityClubAt", now()) WHERE "id" = $1`, [user.id]);
+        console.log(joined.length ? `${email} joined ${club.name}.` : `${email} was already in ${club.name}.`);
+      }
       const tables = await manager.query(
         `SELECT "id", "title" FROM "competition_tables"
          WHERE "communityId" = $1 AND "deletedAt" IS NULL AND "archivedAt" IS NULL AND "status" = 'OPEN_FOR_ENTRY'
