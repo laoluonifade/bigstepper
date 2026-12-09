@@ -10,7 +10,7 @@
     "ios": {
       "icon": "./assets/images/icon.png",
       "bundleIdentifier": "com.startajump.app",
-      "buildNumber": "49",
+      "buildNumber": "50",
       "supportsTablet": true,
       "usesAppleSignIn": true,
       "infoPlist": {
