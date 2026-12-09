@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import { router, Stack, usePathname, type Href } from 'expo-router';
+import { router, Stack, usePathname, type ErrorBoundaryProps, type Href } from 'expo-router';
 import { useEffect } from 'react';
 import { api } from '@/lib/api';
 import { healthWasSkipped, INTERESTS_REQUIRED_SINCE, interestsWereSkipped, onboardingSkipped, ONBOARDING_REQUIRED_SINCE } from '@/lib/onboarding';
 import { useAppleHealthStatus } from '@/components/apple-health';
+import { ScreenError } from '@/components/Contained';
 import { useNotifications, useProfile } from '@/lib/queries';
 import { setAppBadge } from '@/lib/push';
 import { StandingNudge } from '@/components/StandingNudge';
@@ -41,6 +42,11 @@ function useOnboardingGate() {
     else if (health) router.push('/health' as Href);
     else if (welcome) router.replace('/welcome');
   }, [setup, interests, health, welcome]);
+}
+
+/** A signed-in screen that fails to draw: a way to try again instead of a closed app. */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  return <ScreenError error={error} retry={retry} where="app" />;
 }
 
 /** Screens opened straight from a link still have the tabs underneath to go back to. */

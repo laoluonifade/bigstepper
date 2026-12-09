@@ -8,6 +8,7 @@ import { ComponentRef, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ActivityRow } from '@/components/ActivityRow';
 import { HealthToday, useDailySteps } from '@/components/apple-health';
+import { Contained } from '@/components/Contained';
 import { GuideTour } from '@/components/GuideTour';
 import { ChallengeSomeone, LeaderboardPeek, MiniRing, MyCompetitions, RaceHero, SUMMARY } from '@/components/CompeteHome';
 import { ArrowRightIcon, ChevronDownIcon, RunIcon } from '@/components/icons';
@@ -62,20 +63,20 @@ export default function DashboardScreen() {
       <Txt size={26} weight="extrabold" leading={1.2} numberOfLines={1} style={{ marginTop: 2, letterSpacing: -0.4 }}>{greeting(new Date(now).getHours())}, {name.split(' ')[0]}</Txt>
     </View>
 
-    <GuideTour leaderboard={leaderboardRef} />
+    <Contained where="home:guide-tour"><GuideTour leaderboard={leaderboardRef} /></Contained>
     {!user.emailVerified && <VerifyPrompt email={user.email} />}
     <ErrorNotice error={activities.error} onRetry={() => void activities.refetch()} />
 
     {/* A summary first, like Apple Fitness: your race, your week, your streak. Then your other races and training. */}
     <View style={{ gap: 12 }}>
-      <RaceHero unit={unit} now={now} />
-      <SummaryTiles week={summaryWeek} streak={streak} unit={unit} loading={activities.isLoading} />
-      <View ref={leaderboardRef} collapsable={false}><LeaderboardPeek unit={unit} /></View>
-      <HealthToday unit={unit} />
+      <Contained where="home:race-hero"><RaceHero unit={unit} now={now} /></Contained>
+      <Contained where="home:summary"><SummaryTiles week={summaryWeek} streak={streak} unit={unit} loading={activities.isLoading} /></Contained>
+      <View ref={leaderboardRef} collapsable={false}><Contained where="home:leaderboard"><LeaderboardPeek unit={unit} /></Contained></View>
+      <Contained where="home:health-today"><HealthToday unit={unit} /></Contained>
     </View>
     <View style={{ gap: 32, marginTop: 32 }}>
-      <MyCompetitions unit={unit} now={now} />
-      <ChallengeSomeone />
+      <Contained where="home:my-competitions"><MyCompetitions unit={unit} now={now} /></Contained>
+      <Contained where="home:challenge"><ChallengeSomeone /></Contained>
     </View>
 
     <View style={styles.trainingHead}>
@@ -84,7 +85,7 @@ export default function DashboardScreen() {
     </View>
 
     <View style={{ gap: 16 }}>
-      <WeekPanel userId={user.id} unit={unit} week={week} kind={kind} activities={list} now={now} loading={activities.isLoading || profile.isLoading} />
+      <Contained where="home:week"><WeekPanel userId={user.id} unit={unit} week={week} kind={kind} activities={list} now={now} loading={activities.isLoading || profile.isLoading} /></Contained>
 
       <Card style={{ padding: 20 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -99,7 +100,7 @@ export default function DashboardScreen() {
     </View>
 
     <View style={{ marginTop: 40 }}>
-      <LeagueSummary unit={unit} />
+      <Contained where="home:league"><LeagueSummary unit={unit} /></Contained>
     </View>
 
     <View style={{ marginTop: 40 }}>

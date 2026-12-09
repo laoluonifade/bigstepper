@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
@@ -8,10 +8,12 @@ import { AppState } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BOOT_INTRO_MS, BootScreen } from '@/components/BootScreen';
+import { ScreenError } from '@/components/Contained';
 import { DialogHost } from '@/components/DialogHost';
 import { Toaster } from '@/components/Toaster';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { detachRecorder, restoreRecorder, useRecorder } from '@/lib/recorder';
+import { installCrashGuard } from '@/lib/crash';
 import { listenForPush, registerForPush } from '@/lib/push';
 import { syncMoveNudge } from '@/lib/move-nudge';
 import { colors, FONT_FILES, restartForTheme, scheme, systemSchemeChanged } from '@/lib/theme';
@@ -71,6 +73,13 @@ function Routes({ fontsReady }: { fontsReady: boolean }) {
     {/* The native splash hands over to the animated logo as soon as it's on screen. */}
     {!(ready && introDone) && <BootScreen onShown={() => void SplashScreen.hideAsync()} />}
   </>;
+}
+
+installCrashGuard();
+
+/** Anything that fails to draw outside the signed-in screens: a way to try again instead of a closed app. */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  return <ScreenError error={error} retry={retry} where="root" />;
 }
 
 export default function RootLayout() {

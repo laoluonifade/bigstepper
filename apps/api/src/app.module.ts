@@ -33,6 +33,7 @@ import { AmlModule } from './aml/aml.module';
 import { SafetyModule } from './safety/safety.module';
 import { ClubEventsModule } from './club-events/club-events.module';
 import { DuelsModule } from './duels/duels.module';
+import { ClientErrorsController } from './metrics/client-errors.controller';
 import { MetricsController } from './metrics/metrics.controller';
 import { PagesModule } from './pages/pages.module';
 
@@ -82,7 +83,7 @@ import { PagesModule } from './pages/pages.module';
     LeaderboardModule,
     PrizesModule,
   ],
-  controllers: [AppController, MetricsController],
+  controllers: [AppController, MetricsController, ClientErrorsController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}
