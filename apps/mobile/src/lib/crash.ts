@@ -29,18 +29,29 @@ export function reportError(error: unknown, context: { where: string; fatal?: bo
 
 type Handler = (error: unknown, isFatal?: boolean) => void;
 type ErrorUtilsShape = { getGlobalHandler(): Handler; setGlobalHandler(handler: Handler): void };
+type ExceptionsManagerShape = { handleException(error: unknown, isFatal: boolean): void };
 
 /**
- * In a release build React Native turns an uncaught JS error into a native abort: the app closes. Errors
- * that reach here (a timer or event handler throwing) are reported and the app carries on instead; render
- * errors are caught first by the error boundaries.
+ * In a release build React Native turns a fatal JS error into a native abort: the app closes. Every fatal
+ * error goes through ExceptionsManager.handleException, both uncaught throws (timers, event handlers) and
+ * render errors no error boundary caught (React calls it directly, skipping the global handler). Release
+ * builds report them to the API and pass them on as non-fatal, so the app logs them and keeps running.
  */
 export function installCrashGuard() {
+  if (__DEV__) return;
+  try {
+    const manager = (require('react-native/Libraries/Core/ExceptionsManager') as { default: ExceptionsManagerShape }).default;
+    const handle = manager.handleException.bind(manager);
+    manager.handleException = (error, isFatal) => {
+      reportError(error, { where: 'exception', fatal: isFatal });
+      try { handle(error, false); } catch { /* never let reporting close the app */ }
+    };
+  } catch { /* fall back to the global handler below */ }
   const utils = (globalThis as { ErrorUtils?: ErrorUtilsShape }).ErrorUtils;
   if (!utils) return;
   const previous = utils.getGlobalHandler();
   utils.setGlobalHandler((error, isFatal) => {
     reportError(error, { where: 'global', fatal: isFatal });
-    if (__DEV__ || !isFatal) previous(error, isFatal);
+    try { previous(error, false); } catch { /* never let reporting close the app */ }
   });
 }
