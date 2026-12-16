@@ -9,4 +9,26 @@ dist/
 coverage/
 .turbo/
 
+apps/mobile/.expo/
+apps/mobile/web-build/
+apps/mobile/expo-env.d.ts
+apps/mobile/.kotlin/
+apps/mobile/ios/
+apps/mobile/android/
+apps/mobile/example
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.pem
+.metro-health-check*
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+.env*.local
+credentials.json
+google-play-service-account.json
+
 apps/mobile/store/
