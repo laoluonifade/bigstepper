@@ -1,8 +1,6 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
-import { Linking } from 'react-native';
 import { api } from './api';
-import { confirm } from './dialog';
 
 export type PickedPhoto = { uri: string; width: number; height: number };
 
@@ -12,11 +10,7 @@ export type PickedPhoto = { uri: string; width: number; height: number };
  */
 export async function pickPhoto({ camera = false, maxSide = 800, square = false }: { camera?: boolean; maxSide?: number; square?: boolean } = {}): Promise<PickedPhoto | null> {
   const permission = camera ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
-  if (!permission.granted) {
-    void confirm({ title: camera ? 'Camera access is off' : 'Photo access is off', message: `Allow Jump to use your ${camera ? 'camera' : 'photos'} in Settings to add a picture.`, cancelLabel: 'Not now', confirmLabel: 'Open Settings' })
-      .then((ok) => { if (ok) void Linking.openSettings(); });
-    return null;
-  }
+  if (!permission.granted) return null;
   const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 1, allowsEditing: square, ...(square ? { aspect: [1, 1] as [number, number] } : {}) };
   const result = camera ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
   const asset = result.canceled ? null : result.assets[0];

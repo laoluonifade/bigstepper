@@ -37,7 +37,7 @@ export function useVoiceRecorder(onAutoStop: (recording: VoiceRecording) => void
     setError(null);
     const permission = await requestRecordingPermissionsAsync();
     if (!permission.granted) {
-      setError('Allow microphone access in Settings to send voice notes.');
+      setError('Voice notes need microphone access.');
       return;
     }
     try {

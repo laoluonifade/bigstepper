@@ -9,7 +9,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { ComponentRef, ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BlurView } from 'expo-blur';
 import { useHeaderHeight } from 'expo-router/react-navigation';
-import { ActivityIndicator, FlatList, Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, FlatList, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { Easing, FadeIn, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -201,7 +201,7 @@ export function ChatThread<T extends Thread>({ queryKey, path, empty, senderOf, 
   const { error: voiceError, clearError: clearVoiceError } = voice;
   useEffect(() => {
     if (!voiceError) return;
-    toast({ tone: 'warn', message: voiceError, action: voiceError.includes('Settings') ? { label: 'Open Settings', run: () => void Linking.openSettings() } : undefined });
+    toast({ tone: 'warn', message: voiceError });
     clearVoiceError();
   }, [voiceError, clearVoiceError]);
 

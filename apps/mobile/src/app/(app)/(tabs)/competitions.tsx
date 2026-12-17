@@ -225,7 +225,7 @@ export default function CompetitionsScreen() {
     <ErrorNotice error={tables.error} onRetry={() => void tables.refetch()} />
     {kind === 'events' && eventTab === 'near' && !explore.located
       ? <EmptyState mark={<PinIcon size={30} color={colors.ink3} />} title="Where are you running?" action={<Button title="Use my location" onPress={explore.ask} />}>
-        {explore.denied ? 'Location is off for Jump. Turn it on in Settings, or open Events near me to search a town.' : 'Allow location to see events within 50 km of you.'}
+        {explore.denied ? 'Location is off for Jump. Open Events near me to search a town instead.' : 'Allow location to see events within 50 km of you.'}
       </EmptyState>
       : tables.isLoading
       ? <View style={{ gap: 12 }}>{[0, 1, 2].map((i) => <Skeleton key={i} style={{ height: 176, borderRadius: radius['2xl'] }} />)}</View>

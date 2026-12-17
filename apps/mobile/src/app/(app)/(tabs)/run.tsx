@@ -4,7 +4,7 @@ import * as Location from 'expo-location';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { Linking, Platform, Pressable, StyleSheet, Text, TextStyle, useWindowDimensions, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, TextStyle, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { Easing, Extrapolation, FadeInUp, FadeOutUp, interpolate, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -131,7 +131,7 @@ function ReadyScreen() {
     queryFn: () => api<Array<{ id: string; code: string; title: string; challengeType: string; type: string }>>(`/tables/eligible?activity=${activityType}`),
   });
   const gpsError = recorder.gpsError;
-  useEffect(() => { if (gpsError) toast({ tone: 'warn', title: 'No location yet', message: gpsError, action: gpsError.includes('Settings') ? { label: 'Open Settings', run: () => void Linking.openSettings() } : undefined }); }, [gpsError]);
+  useEffect(() => { if (gpsError) toast({ tone: 'warn', title: 'No location yet', message: gpsError }); }, [gpsError]);
   const placeName = usePlaceName(preview.position);
   const noun = nounFor(activityType);
 
@@ -163,7 +163,7 @@ function ReadyScreen() {
   const gpsLabel = preview.state === 'ready' ? (strength >= 3 ? 'GPS ready' : strength === 2 ? 'GPS fair' : 'GPS weak')
     : preview.state === 'locating' ? 'Finding you…' : preview.state === 'denied' ? 'Location off' : 'Show my location';
   const gpsColour = preview.state === 'ready' ? (strength >= 3 ? colors.ok : colors.warn) : preview.state === 'locating' ? '#0A84FF' : colors.ink3;
-  const gpsTappable = preview.state === 'idle' || preview.state === 'denied';
+  const gpsTappable = preview.state === 'idle';
 
   // Room at the bottom so the circles clear the tab bar's raised Start button.
   const picker = <View style={{ paddingTop: 6, paddingBottom: 40 }}>
@@ -195,7 +195,7 @@ function ReadyScreen() {
     <RunMap route={[]} position={preview.position} zoom={15} style={StyleSheet.absoluteFill} bottomInset={sheetHeight} topInset={insets.top + 52} />
 
     <View style={[styles.topRow, { top: insets.top + 8 }]} pointerEvents="box-none">
-      <Pressable disabled={!gpsTappable} onPress={() => { haptic(); void (preview.state === 'denied' ? Linking.openSettings() : preview.enable()); }} accessibilityRole={gpsTappable ? 'button' : undefined} accessibilityLabel={gpsLabel}>
+      <Pressable disabled={!gpsTappable} onPress={() => { haptic(); void preview.enable(); }} accessibilityRole={gpsTappable ? 'button' : undefined} accessibilityLabel={gpsLabel}>
         <Glass interactive={gpsTappable} style={styles.chip}>
           <View style={[styles.signalDot, { backgroundColor: gpsColour }]} />
           <Txt size={14} weight="semibold" numberOfLines={1} style={{ maxWidth: 200 }}>{preview.state === 'ready' && placeName ? placeName : gpsLabel}</Txt>

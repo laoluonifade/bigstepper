@@ -591,7 +591,7 @@ async function start(kind: ActivityKind = 'run'): Promise<StartProblem> {
   set({ error: null, gpsError: null, phase: 'locating' });
   const foreground = await Location.requestForegroundPermissionsAsync();
   if (foreground.status !== 'granted') {
-    set({ phase: 'idle', gpsError: 'Jump needs your location to measure distance. Allow it in Settings.' });
+    set({ phase: 'idle', gpsError: 'Jump needs your location to measure distance.' });
     return 'foreground-denied';
   }
   // No "Always" needed: an activity started in Jump keeps recording with the screen locked on both
